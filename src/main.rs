@@ -1,6 +1,6 @@
 use std::{env::args, fs::read, io::stdout, process::exit};
 
-use chrono::Local;
+use time::{Month, OffsetDateTime, Weekday};
 
 use codepage_437::{BorrowFromCp437, CP437_CONTROL};
 
@@ -97,7 +97,18 @@ impl<'a> Database<'a> {
         );
         let counter_box = Paragraph::new(Span::raw(counter));
 
-        let datetime = Local::now().format(" %a %d %b %y %R ").to_string();
+        // Fall back to UTC if the local offset cannot be determined, rather
+        // than failing while redrawing the footer.
+        let now = OffsetDateTime::now_local().unwrap_or_else(|_| OffsetDateTime::now_utc());
+        let datetime = format!(
+            " {} {:02} {} {:02} {:02}:{:02} ",
+            weekday_abbr(now.weekday()),
+            now.day(),
+            month_abbr(now.month()),
+            now.year().rem_euclid(100),
+            now.hour(),
+            now.minute()
+        );
         let datetime_size = Rect::new(
             area.x + 2,
             area.y + area.height - 1,
@@ -175,6 +186,35 @@ impl<'a> Database<'a> {
 
     pub fn toggle_mode(&mut self) {
         self.is_list_mode = !self.is_list_mode;
+    }
+}
+
+fn weekday_abbr(weekday: Weekday) -> &'static str {
+    match weekday {
+        Weekday::Monday => "Mon",
+        Weekday::Tuesday => "Tue",
+        Weekday::Wednesday => "Wed",
+        Weekday::Thursday => "Thu",
+        Weekday::Friday => "Fri",
+        Weekday::Saturday => "Sat",
+        Weekday::Sunday => "Sun",
+    }
+}
+
+fn month_abbr(month: Month) -> &'static str {
+    match month {
+        Month::January => "Jan",
+        Month::February => "Feb",
+        Month::March => "Mar",
+        Month::April => "Apr",
+        Month::May => "May",
+        Month::June => "Jun",
+        Month::July => "Jul",
+        Month::August => "Aug",
+        Month::September => "Sep",
+        Month::October => "Oct",
+        Month::November => "Nov",
+        Month::December => "Dec",
     }
 }
 
