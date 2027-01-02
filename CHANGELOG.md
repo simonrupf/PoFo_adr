@@ -1,6 +1,11 @@
 Change Log of Atari Portfolio address file reader
 =================================================
 
+Version 0.4.2 / 2027-01-02
+--------------------------
+- replaced deprecated chrono with time for the footer clock
+- updated dependencies (Rust 1.91 compatible)
+
 Version 0.4.1 / 2026-07-01
 --------------------------
 - bumped ratatui from 0.30.0 to 0.30.2
